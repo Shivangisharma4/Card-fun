@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Playground</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.08);
+    --text: #f0ece4;
+    --text-muted: rgba(240,236,228,0.5);
+    --accent-coral: #ff6b4a;
+    --accent-lavender: #b4a0ff;
+    --accent-mint: #4affa0;
+    --accent-gold: #ffd54a;
+    --accent-rose: #ff4a8d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(180, 160, 255, 0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(255, 107, 74, 0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(74, 255, 160, 0.04) 0%, transparent 50%);
+    z-index: 0;
+    animation: ambientDrift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes ambientDrift {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(-3%, 2%) rotate(2deg); }
+  }
+
+  .page-header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 20px;
+  }
+
+  .page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--text), var(--accent-lavender));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-top: 8px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 40px 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent-lavender);
+    margin-bottom: 30px;
+    padding-left: 4px;
+  }
+
+  /* ─── STYLE 1: GLASS PROFILE CARDS ─── */
+  .grid-profiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .glass-card {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 32px 28px;
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+    cursor: pointer;
+    animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .glass-card:nth-child(1) { animation-delay: 0.1s; }
+  .glass-card:nth-child(2) { animation-delay: 0.2s; }
+  .glass-card:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes cardEnter {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .glass-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+  }
+
+  .glass-card .glow {
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+    top: -60px; right: -40px;
+    transition: opacity 0.4s ease;
+  }
+
+  .glass-card:hover .glow { opacity: 0.6; }
+
+  .glass-card .avatar {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--bg);
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .glass-card .name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .glass-card .role {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .glass-card .stats {
+    display: flex;
+    gap: 20px;
+    position: relative;
+  }
+
+  .glass-card .stat {
+    text-align: center;
+  }
+
+  .glass-card .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .glass-card .stat-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 2px;
+  }
+
+  .glass-card .tag-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .glass-card .tag {
+    font-size: 0.68rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── STYLE 2: EDITORIAL STAT CARDS ─── */
+  .grid-editorial {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .editorial-card {
+    position: relative;
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 28px 24px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .editorial-card:nth-child(1) { animation-delay: 0.15s; }
+  .editorial-card:nth-child(2) { animation-delay: 0.25s; }
+  .editorial-card:nth-child(3) { animation-delay: 0.35s; }
+  .editorial-card:nth-child(4) { animation-delay: 0.45s; }
+
+  .editorial-card:hover {
+    border-color: var(--glass-border);
+    transform: translateY(-4px);
+    background: var(--glass);
+  }
+
+  .editorial-card .icon-circle {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+
+  .editorial-card .big-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .editorial-card .metric-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .editorial-card .trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .trend.up {
+    background: rgba(74, 255, 160, 0.1);
+    color: var(--accent-mint);
+  }
+
+  .trend.down {
+    background: rgba(255, 74, 141, 0.1);
+    color: var(--accent-rose);
+  }
+
+  /* ─── STYLE 3: BRUTALIST FEATURE CARDS ─── */
+  .grid-brutalist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 3px;
+  }
+
+  .brutal-card {
+    position: relative;
+    background: var(--surface);
+    padding: 36px 30px;
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    overflow: hidden;
+    animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .brutal-card:nth-child(1) { animation-delay: 0.2s; }
+  .brutal-card:nth-child(2) { animation-delay: 0.3s; }
+  .brutal-card:nth-child(3) { animation-delay: 0.4s; }
+
+  .brutal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 0%;
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .brutal-card:hover::before { height: 100%; }
+
+  .brutal-card:hover {
+    background: rgba(255,255,255,0.06);
+  }
+
+  .brutal-card .number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
+  }
+
+  .brutal-card .title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .brutal-card .desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .brutal-card .arrow {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  .brutal-card:hover .arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ─── STYLE 4: STACKED TESTIMONIALS ─── */
+  .stack-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 700px;
+  }
+
+  .testimonial-card {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: blur(12px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .testimonial-card:nth-child(1) { animation-delay: 0.25s; }
+  .testimonial-card:nth-child(2) { animation-delay: 0.35s; }
+  .testimonial-card:nth-child(3) { animation-delay: 0.45s; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .testimonial-card:hover {
+    transform: translateX(8px);
+    background: rgba(255,255,255,0.07);
+  }
+
+  .testimonial-card .quote-avatar {
+    flex-shrink: 0;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .testimonial-card .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.6;
+    color: rgba(240,236,228,0.85);
+    margin-bottom: 10px;
+  }
+
+  .testimonial-card .quote-author {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .testimonial-card .stars {
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+
+  /* Noise texture overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Card Playground</h1>
+  <p>Four styles to explore</p>
+</div>
+
+<!-- STYLE 1: Glass Profile Cards -->
+<div class="section">
+  <div class="section-label">01 — Glass Profiles</div>
+  <div class="grid-profiles">
+    <div class="glass-card">
+      <div class="glow" style="background: var(--accent-coral);"></div>
+      <div class="avatar" style="background: var(--accent-coral);">A</div>
+      <div class="name">Aria Chen</div>
+      <div class="role">Principal Designer · Figma</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" style="color: var(--accent-coral);">142</div>
+          <div class="stat-label">Projects</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">8.2k</div>
+          <div class="stat-label">Followers</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">4.9</div>
+          <div class="stat-label">Rating</div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">UI Systems</span>
+        <span class="tag">Motion</span>
+        <span class="tag">Figma</span>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="glow" style="background: var(--accent-lavender);"></div>
+      <div class="avatar" style="background: var(--accent-lavender);">M</div>
+      <div class="name">Max Okafor</div>
+      <div class="role">Staff Engineer · Vercel</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" style="color: var(--accent-lavender);">89</div>
+          <div class="stat-label">Repos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">12k</div>
+          <div class="stat-label">Stars</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">5.0</div>
+          <div class="stat-label">Rating</div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">React</span>
+        <span class="tag">Edge Compute</span>
+        <span class="tag">Rust</span>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="glow" style="background: var(--accent-mint);"></div>
+      <div class="avatar" style="background: var(--accent-mint);">S</div>
+      <div class="name">Sofia Reyes</div>
+      <div class="role">Creative Director · Pentagram</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" style="color: var(--accent-mint);">67</div>
+          <div class="stat-label">Campaigns</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">3.1k</div>
+          <div class="stat-label">Followers</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">4.8</div>
+          <div class="stat-label">Rating</div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">Branding</span>
+        <span class="tag">Type Design</span>
+        <span class="tag">3D</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLE 2: Editorial Stat Cards -->
+<div class="section">
+  <div class="section-label">02 — Editorial Metrics</div>
+  <div class="grid-editorial">
+    <div class="editorial-card">
+      <div class="icon-circle" style="background: rgba(255,107,74,0.12); color: var(--accent-coral);">◆</div>
+      <div class="big-number" style="color: var(--accent-coral);">2.4M</div>
+      <div class="metric-label">Monthly Active Users</div>
+      <div class="trend up">▲ 12.3%</div>
+    </div>
+    <div class="editorial-card">
+      <div class="icon-circle" style="background: rgba(180,160,255,0.12); color: var(--accent-lavender);">◇</div>
+      <div class="big-number" style="color: var(--accent-lavender);">$18k</div>
+      <div class="metric-label">Average Revenue / Day</div>
+      <div class="trend up">▲ 8.7%</div>
+    </div>
+    <div class="editorial-card">
+      <div class="icon-circle" style="background: rgba(74,255,160,0.12); color: var(--accent-mint);">●</div>
+      <div class="big-number" style="color: var(--accent-mint);">99.8</div>
+      <div class="metric-label">Uptime Percentage</div>
+      <div class="trend up">▲ 0.2%</div>
+    </div>
+    <div class="editorial-card">
+      <div class="icon-circle" style="background: rgba(255,74,141,0.12); color: var(--accent-rose);">⬡</div>
+      <div class="big-number" style="color: var(--accent-rose);">4.2s</div>
+      <div class="metric-label">Avg Response Time</div>
+      <div class="trend down">▼ 18%</div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLE 3: Brutalist Feature Cards -->
+<div class="section">
+  <div class="section-label">03 — Brutalist Features</div>
+  <div class="grid-brutalist">
+    <div class="brutal-card">
+      <div style="position:absolute;top:0;left:0;width:4px;height:0%;background:var(--accent-coral);transition:height 0.4s cubic-bezier(0.16,1,0.3,1);"></div>
+      <div class="number">001</div>
+      <div class="title">Real-Time<br>Collaboration</div>
+      <div class="desc">Multiplayer editing with conflict resolution. See cursors, selections, and changes as they happen across the globe.</div>
+      <div class="arrow">→</div>
+    </div>
+    <div class="brutal-card">
+      <div style="position:absolute;top:0;left:0;width:4px;height:0%;background:var(--accent-lavender);transition:height 0.4s cubic-bezier(0.16,1,0.3,1);"></div>
+      <div class="number">002</div>
+      <div class="title">AI-Powered<br>Search</div>
+      <div class="desc">Semantic understanding that goes beyond keywords. Ask questions in natural language and get precise answers.</div>
+      <div class="arrow">→</div>
+    </div>
+    <div class="brutal-card">
+      <div style="position:absolute;top:0;left:0;width:4px;height:0%;background:var(--accent-gold);transition:height 0.4s cubic-bezier(0.16,1,0.3,1);"></div>
+      <div class="number">003</div>
+      <div class="title">Zero-Config<br>Deployment</div>
+      <div class="desc">Push to deploy. Automatic preview environments, rollbacks, and edge caching with no configuration required.</div>
+      <div class="arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLE 4: Stacked Testimonials -->
+<div class="section">
+  <div class="section-label">04 — Stacked Testimonials</div>
+  <div class="stack-container">
+    <div class="testimonial-card">
+      <div class="quote-avatar" style="background: rgba(255,213,74,0.15); color: var(--accent-gold);">J</div>
+      <div>
+        <div class="stars" style="color: var(--accent-gold);">★★★★★</div>
+        <div class="quote-text">"Switched our entire design team over in a week. The collaboration features alone saved us 20 hours a month."</div>
+        <div class="quote-author">Jamie Park — Head of Design, Stripe</div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="quote-avatar" style="background: rgba(255,74,141,0.15); color: var(--accent-rose);">L</div>
+      <div>
+        <div class="stars" style="color: var(--accent-rose);">★★★★★</div>
+        <div class="quote-text">"The API is a dream. We built our entire internal dashboard on top of it in three days."</div>
+        <div class="quote-author">Lena Müller — CTO, Klarna</div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="quote-avatar" style="background: rgba(74,255,160,0.15); color: var(--accent-mint);">R</div>
+      <div>
+        <div class="stars" style="color: var(--accent-mint);">★★★★☆</div>
+        <div class="quote-text">"Finally, a tool that doesn't fight you. It just works the way your brain expects it to."</div>
+        <div class="quote-author">Raj Patel — Indie Developer</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="height: 80px;"></div>
+
+<script>
+  // Hover glow effect for brutal cards
+  document.querySelectorAll('.brutal-card').forEach(card => {
+    const bar = card.querySelector('div[style*="width:4px"]');
+    card.addEventListener('mouseenter', () => { if(bar) bar.style.height = '100%'; });
+    card.addEventListener('mouseleave', () => { if(bar) bar.style.height = '0%'; });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNHINGED</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;600;800;900&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050505;
+    --white: #f5f0e8;
+    --neon-green: #b8ff57;
+    --neon-pink: #ff2d7b;
+    --neon-blue: #2d7bff;
+    --neon-orange: #ff8a2d;
+    --neon-purple: #c72dff;
+    --neon-yellow: #ffee2d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; cursor: none; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  .cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    border: 2px solid var(--neon-green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10000;
+    transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s, transform 0.15s;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: difference;
+  }
+
+  .cursor.hovering {
+    width: 60px; height: 60px;
+    background: var(--neon-green);
+    border-color: var(--neon-green);
+    mix-blend-mode: difference;
+  }
+
+  .cursor-dot {
+    position: fixed;
+    width: 6px; height: 6px;
+    background: var(--neon-green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10001;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ─── GRAIN OVERLAY ─── */
+  .grain {
+    position: fixed;
+    top: -100%; left: -100%;
+    width: 300%; height: 300%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    animation: grainShift 0.5s steps(3) infinite;
+  }
+
+  @keyframes grainShift {
+    0% { transform: translate(0,0); }
+    33% { transform: translate(-2%,-3%); }
+    66% { transform: translate(1%,2%); }
+    100% { transform: translate(-1%,1%); }
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(15vw, 25vw, 30vw);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+    white-space: nowrap;
+    user-select: none;
+    animation: bgScroll 12s linear infinite;
+  }
+
+  @keyframes bgScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 12vw, 10rem);
+    line-height: 0.9;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    animation: heroIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero h1 .italic {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .hero h1 .stroke {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--white);
+  }
+
+  .hero h1 .green { color: var(--neon-green); }
+  .hero h1 .pink { color: var(--neon-pink); }
+
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(80px) scaleY(1.4); filter: blur(12px); }
+    to { opacity: 1; transform: translateY(0) scaleY(1); filter: blur(0); }
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    animation: heroIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    z-index: 2;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: bounce 2s ease-in-out infinite;
+    z-index: 2;
+  }
+
+  .scroll-indicator span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.3);
+  }
+
+  .scroll-indicator .line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--neon-green), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+  @keyframes scrollLine { 0%,100% { opacity: 0.3; height: 40px; } 50% { opacity: 1; height: 60px; } }
+
+  /* ─── FLOATING BLOBS ─── */
+  .blob-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    animation: blobFloat 15s ease-in-out infinite alternate;
+  }
+
+  .blob:nth-child(1) {
+    width: 600px; height: 600px;
+    background: var(--neon-pink);
+    top: -10%; left: -5%;
+    animation-delay: 0s;
+  }
+
+  .blob:nth-child(2) {
+    width: 500px; height: 500px;
+    background: var(--neon-blue);
+    top: 40%; right: -10%;
+    animation-delay: -5s;
+    animation-duration: 18s;
+  }
+
+  .blob:nth-child(3) {
+    width: 400px; height: 400px;
+    background: var(--neon-green);
+    bottom: -5%; left: 30%;
+    animation-delay: -8s;
+    animation-duration: 20s;
+  }
+
+  @keyframes blobFloat {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    33% { transform: translate(60px, -80px) scale(1.15) rotate(30deg); }
+    66% { transform: translate(-40px, 60px) scale(0.9) rotate(-20deg); }
+    100% { transform: translate(80px, -30px) scale(1.1) rotate(45deg); }
+  }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 24px 120px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .section-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--neon-green);
+    border: 1px solid rgba(184,255,87,0.2);
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+  }
+
+  /* ─── STYLE 1: TILT HOLOGRAPHIC CARDS ─── */
+  .holo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 28px;
+  }
+
+  .holo-card {
+    position: relative;
+    border-radius: 28px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--neon-green), var(--neon-blue), var(--neon-pink), var(--neon-purple), var(--neon-orange));
+    background-size: 400% 400%;
+    animation: holoShift 6s ease infinite;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.03, 0.98, 0.52, 0.99);
+    will-change: transform;
+  }
+
+  @keyframes holoShift {
+    0%,100% { background-position: 0% 50%; }
+    25% { background-position: 100% 0%; }
+    50% { background-position: 100% 100%; }
+    75% { background-position: 0% 100%; }
+  }
+
+  .holo-card-inner {
+    background: var(--black);
+    border-radius: 26px;
+    padding: 36px 30px;
+    position: relative;
+    overflow: hidden;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .holo-card-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(184,255,87,0.05), transparent 50%, rgba(255,45,123,0.05));
+    pointer-events: none;
+  }
+
+  .holo-card .emoji-icon {
+    font-size: 3.5rem;
+    position: absolute;
+    top: 28px; right: 28px;
+    filter: saturate(1.3);
+    animation: emojiPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes emojiPulse {
+    0%,100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.15) rotate(5deg); }
+  }
+
+  .holo-card .tag-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--neon-green);
+    margin-bottom: 10px;
+    display: inline-block;
+    background: rgba(184,255,87,0.08);
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(184,255,87,0.15);
+  }
+
+  .holo-card .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .holo-card .card-desc {
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.5;
+    font-weight: 300;
+    max-width: 85%;
+  }
+
+  .holo-card .corner-detail {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    width: 40px; height: 40px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .holo-card:hover .corner-detail {
+    background: var(--neon-green);
+    border-color: var(--neon-green);
+    color: var(--black);
+    transform: scale(1.2) rotate(45deg);
+  }
+
+  /* ─── STYLE 2: BENTO GRID ─── */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+
+  .bento-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 24px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+  }
+
+  .bento-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.12);
+    transform: translateY(-4px);
+  }
+
+  .bento-item.wide { grid-column: span 2; }
+  .bento-item.tall { grid-row: span 2; }
+  .bento-item.featured { grid-column: span 2; grid-row: span 2; }
+
+  .bento-item .bento-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--neon-green);
+    margin-bottom: 14px;
+  }
+
+  .bento-item .bento-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .bento-item.featured .bento-title {
+    font-size: 2.4rem;
+  }
+
+  .bento-item .bento-text {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.4);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .bento-item .big-emoji {
+    font-size: 4rem;
+    position: absolute;
+    bottom: -8px; right: 16px;
+    opacity: 0.2;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: grayscale(0.5);
+  }
+
+  .bento-item:hover .big-emoji {
+    opacity: 0.7;
+    filter: grayscale(0);
+    transform: scale(1.2) rotate(-10deg);
+  }
+
+  /* Live counter inside bento */
+  .bento-counter {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 4rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Animated bars in bento */
+  .mini-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 80px;
+    margin-top: 16px;
+  }
+
+  .mini-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    animation: barGrow 2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes barGrow {
+    from { height: 0; }
+  }
+
+  /* ─── STYLE 3: MAGNETIC ROTATING CARDS ─── */
+  .magnetic-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    perspective: 1200px;
+  }
+
+  .magnetic-card {
+    width: 260px;
+    height: 360px;
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.6s cubic-bezier(0.03, 0.98, 0.52, 0.99);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .magnetic-card .card-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .magnetic-card:nth-child(1) .card-bg {
+    background: linear-gradient(160deg, #1a0a2e, #16213e, #0a3d62);
+    animation: bgMorph1 8s ease-in-out infinite alternate;
+  }
+
+  .magnetic-card:nth-child(2) .card-bg {
+    background: linear-gradient(160deg, #2e0a1a, #3e1621, #620a3d);
+    animation: bgMorph1 8s ease-in-out infinite alternate-reverse;
+  }
+
+  .magnetic-card:nth-child(3) .card-bg {
+    background: linear-gradient(160deg, #0a2e1a, #163e21, #0a623d);
+    animation: bgMorph1 8s ease-in-out infinite alternate;
+  }
+
+  .magnetic-card:nth-child(4) .card-bg {
+    background: linear-gradient(160deg, #2e2e0a, #3e3416, #62520a);
+    animation: bgMorph1 8s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes bgMorph1 {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(30deg); }
+  }
+
+  .magnetic-card .shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.05) 100%);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .magnetic-card:hover .shine { opacity: 1; }
+
+  .magnetic-card .card-content {
+    position: relative;
+    z-index: 2;
+    padding: 28px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .magnetic-card .rank {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+  }
+
+  .magnetic-card .card-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .magnetic-card .price-tag {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.4rem;
+    color: var(--neon-green);
+  }
+
+  .magnetic-card .card-meta {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+  }
+
+  .magnetic-card .floating-badge {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: badgePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes badgePulse {
+    0%,100% { box-shadow: 0 0 20px rgba(184,255,87,0.2); }
+    50% { box-shadow: 0 0 35px rgba(184,255,87,0.4); }
+  }
+
+  /* ─── STYLE 4: GLITCH TICKER CARDS ─── */
+  .ticker-strip {
+    display: flex;
+    gap: 0;
+    overflow: hidden;
+    margin: 0 -24px;
+    padding: 4px 0;
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 16px;
+    animation: tickerScroll 30s linear infinite;
+    padding-right: 16px;
+  }
+
+  @keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-card {
+    flex-shrink: 0;
+    width: 320px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 28px 24px;
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+
+  .ticker-card:hover {
+    border-color: var(--neon-green);
+    background: rgba(184,255,87,0.03);
+  }
+
+  .ticker-card .ticker-emoji {
+    font-size: 2rem;
+    margin-bottom: 14px;
+  }
+
+  .ticker-card .ticker-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  .ticker-card .ticker-text {
+    font-size: 0.78rem;
+    color: rgba(245,240,232,0.45);
+    line-height: 1.5;
+  }
+
+  .ticker-card .ticker-stat {
+    margin-top: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--neon-green);
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── MARQUEE TEXT DIVIDERS ─── */
+  .marquee {
+    overflow: hidden;
+    padding: 30px 0;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    position: relative;
+    z-index: 1;
+  }
+
+  .marquee-inner {
+    display: flex;
+    white-space: nowrap;
+    animation: marqueeScroll 20s linear infinite;
+  }
+
+  .marquee:nth-of-type(even) .marquee-inner {
+    animation-direction: reverse;
+  }
+
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .marquee-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 4rem);
+    padding: 0 24px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+    user-select: none;
+  }
+
+  .marquee-text .highlight {
+    -webkit-text-stroke: 0;
+    color: var(--neon-green);
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* ─── FOOTER CTA ─── */
+  .footer-cta {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 120px 24px 80px;
+  }
+
+  .footer-cta h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 6vw, 5rem);
+    line-height: 1;
+    margin-bottom: 30px;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 40px;
+    background: var(--neon-green);
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+  }
+
+  .cta-btn:hover::before {
+    transform: translateX(100%);
+  }
+
+  .cta-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 50px rgba(184,255,87,0.3);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .bento-grid { grid-template-columns: repeat(2, 1fr); }
+    .bento-item.featured { grid-column: span 2; grid-row: span 1; }
+    .bento-item.featured .bento-title { font-size: 1.6rem; }
+    .magnetic-row { gap: 16px; }
+    .magnetic-card { width: 220px; height: 300px; }
+  }
+
+  @media (max-width: 600px) {
+    .bento-grid { grid-template-columns: 1fr; }
+    .bento-item.wide, .bento-item.featured { grid-column: span 1; }
+    .holo-grid { grid-template-columns: 1fr; }
+    .magnetic-card { width: 100%; max-width: 300px; }
+  }
+
+  /* Selection color */
+  ::selection {
+    background: var(--neon-green);
+    color: var(--black);
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="grain"></div>
+
+<div class="blob-container">
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="blob"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">CARDS CARDS CARDS CARDS CARDS CARDS CARDS CARDS </div>
+  <h1>
+    <span class="stroke">GO</span> <span class="green">WILD</span><br>
+    <span class="italic pink">or go home</span>
+  </h1>
+  <p class="hero-sub">Scroll to explore four flavors of chaos</p>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE 1 -->
+<div class="marquee">
+  <div class="marquee-inner">
+    <span class="marquee-text">HOLOGRAPHIC ✦ <span class="highlight">Iridescent</span> ✦ BORDERS ✦ THAT ✦ <span class="highlight">Shimmer</span> ✦ LIKE ✦ MAGIC ✦</span>
+    <span class="marquee-text">HOLOGRAPHIC ✦ <span class="highlight">Iridescent</span> ✦ BORDERS ✦ THAT ✦ <span class="highlight">Shimmer</span> ✦ LIKE ✦ MAGIC ✦</span>
+  </div>
+</div>
+
+<!-- STYLE 1: HOLOGRAPHIC CARDS -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <h2 class="section-title">Holo Cards</h2>
+  </div>
+  <div class="holo-grid">
+    <div class="holo-card" data-tilt>
+      <div class="holo-card-inner">
+        <div class="emoji-icon">🧠</div>
+        <div class="tag-label">AI / ML</div>
+        <div class="card-title">Neural<br>Overdrive</div>
+        <div class="card-desc">Train models at 10x speed with distributed GPU mesh networking. No cap.</div>
+        <div class="corner-detail">→</div>
+      </div>
+    </div>
+    <div class="holo-card" data-tilt>
+      <div class="holo-card-inner">
+        <div class="emoji-icon">⚡</div>
+        <div class="tag-label">Performance</div>
+        <div class="card-title">Zero<br>Latency</div>
+        <div class="card-desc">Edge compute so fast your data arrives before you send it. Probably.</div>
+        <div class="corner-detail">→</div>
+      </div>
+    </div>
+    <div class="holo-card" data-tilt>
+      <div class="holo-card-inner">
+        <div class="emoji-icon">🔮</div>
+        <div class="tag-label">Predictive</div>
+        <div class="card-title">Future<br>Sight</div>
+        <div class="card-desc">Predictive analytics that makes Magic 8-Ball look like a toy. It is a toy.</div>
+        <div class="corner-detail">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE 2 -->
+<div class="marquee">
+  <div class="marquee-inner">
+    <span class="marquee-text">BENTO ✦ <span class="highlight">Chaos</span> ✦ GRID ✦ <span class="highlight">Energy</span> ✦ ASYMMETRIC ✦ <span class="highlight">Beautiful</span> ✦ LAYOUT ✦</span>
+    <span class="marquee-text">BENTO ✦ <span class="highlight">Chaos</span> ✦ GRID ✦ <span class="highlight">Energy</span> ✦ ASYMMETRIC ✦ <span class="highlight">Beautiful</span> ✦ LAYOUT ✦</span>
+  </div>
+</div>
+
+<!-- STYLE 2: BENTO GRID -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <h2 class="section-title">Bento Grid</h2>
+  </div>
+  <div class="bento-grid">
+    <div class="bento-item featured">
+      <div class="bento-tag">Revenue</div>
+      <div class="bento-counter" id="counter1">$0</div>
+      <div class="bento-title" style="margin-top:12px;">Monthly Recurring Revenue</div>
+      <div class="bento-text">Growing at 23% MoM and we are absolutely not slowing down</div>
+      <div class="big-emoji">📈</div>
+    </div>
+    <div class="bento-item">
+      <div class="bento-tag">Users</div>
+      <div class="bento-title">48.2K</div>
+      <div class="bento-text">Active daily users across 140+ countries</div>
+      <div class="big-emoji">🌍</div>
+    </div>
+    <div class="bento-item">
+      <div class="bento-tag">Uptime</div>
+      <div class="bento-title" style="color:var(--neon-green);">99.99%</div>
+      <div class="bento-text">Five nines, baby</div>
+      <div class="big-emoji">✅</div>
+    </div>
+    <div class="bento-item wide">
+      <div class="bento-tag">Activity</div>
+      <div class="bento-title">API Traffic</div>
+      <div class="mini-bars">
+        <div class="mini-bar" style="height:40%;background:var(--neon-green);animation-delay:0.1s;"></div>
+        <div class="mini-bar" style="height:65%;background:var(--neon-green);animation-delay:0.15s;"></div>
+        <div class="mini-bar" style="height:45%;background:var(--neon-green);animation-delay:0.2s;"></div>
+        <div class="mini-bar" style="height:80%;background:var(--neon-blue);animation-delay:0.25s;"></div>
+        <div class="mini-bar" style="height:55%;background:var(--neon-green);animation-delay:0.3s;"></div>
+        <div class="mini-bar" style="height:90%;background:var(--neon-pink);animation-delay:0.35s;"></div>
+        <div class="mini-bar" style="height:70%;background:var(--neon-green);animation-delay:0.4s;"></div>
+        <div class="mini-bar" style="height:60%;background:var(--neon-green);animation-delay:0.45s;"></div>
+        <div class="mini-bar" style="height:85%;background:var(--neon-blue);animation-delay:0.5s;"></div>
+        <div class="mini-bar" style="height:50%;background:var(--neon-green);animation-delay:0.55s;"></div>
+        <div class="mini-bar" style="height:95%;background:var(--neon-pink);animation-delay:0.6s;"></div>
+        <div class="mini-bar" style="height:72%;background:var(--neon-green);animation-delay:0.65s;"></div>
+      </div>
+    </div>
+    <div class="bento-item">
+      <div class="bento-tag">Deploys</div>
+      <div class="bento-title">2.1M</div>
+      <div class="bento-text">Zero-downtime deployments this year</div>
+      <div class="big-emoji">🚀</div>
+    </div>
+    <div class="bento-item">
+      <div class="bento-tag">Satisfaction</div>
+      <div class="bento-title" style="color:var(--neon-yellow);">4.9★</div>
+      <div class="bento-text">Based on 12K reviews</div>
+      <div class="big-emoji">⭐</div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE 3 -->
+<div class="marquee">
+  <div class="marquee-inner">
+    <span class="marquee-text">3D ✦ <span class="highlight">Magnetic</span> ✦ HOVER ✦ <span class="highlight">Gorgeous</span> ✦ TILT ✦ <span class="highlight">Premium</span> ✦ CARDS ✦</span>
+    <span class="marquee-text">3D ✦ <span class="highlight">Magnetic</span> ✦ HOVER ✦ <span class="highlight">Gorgeous</span> ✦ TILT ✦ <span class="highlight">Premium</span> ✦ CARDS ✦</span>
+  </div>
+</div>
+
+<!-- STYLE 3: MAGNETIC CARDS -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <h2 class="section-title">Magnetic 3D</h2>
+  </div>
+  <div class="magnetic-row">
+    <div class="magnetic-card" data-magnetic>
+      <div class="card-bg"></div>
+      <div class="shine"></div>
+      <div class="card-content">
+        <div>
+          <div class="rank">Limited Edition</div>
+          <div class="floating-badge" style="background:var(--neon-green);color:var(--black);">LIVE</div>
+        </div>
+        <div>
+          <div class="card-name">Midnight<br>Protocol</div>
+          <div class="price-tag">Ξ 2.4</div>
+          <div class="card-meta">Floor price · 847 owners</div>
+        </div>
+      </div>
+    </div>
+    <div class="magnetic-card" data-magnetic>
+      <div class="card-bg"></div>
+      <div class="shine"></div>
+      <div class="card-content">
+        <div>
+          <div class="rank">Genesis Drop</div>
+          <div class="floating-badge" style="background:var(--neon-pink);color:var(--white);">HOT</div>
+        </div>
+        <div>
+          <div class="card-name">Neon<br>Requiem</div>
+          <div class="price-tag">Ξ 5.1</div>
+          <div class="card-meta">Floor price · 2.1K owners</div>
+        </div>
+      </div>
+    </div>
+    <div class="magnetic-card" data-magnetic>
+      <div class="card-bg"></div>
+      <div class="shine"></div>
+      <div class="card-content">
+        <div>
+          <div class="rank">Ultra Rare</div>
+          <div class="floating-badge" style="background:var(--neon-blue);color:var(--white);">1/1</div>
+        </div>
+        <div>
+          <div class="card-name">Ghost<br>Signal</div>
+          <div class="price-tag">Ξ 12.8</div>
+          <div class="card-meta">Last sale · Legendary</div>
+        </div>
+      </div>
+    </div>
+    <div class="magnetic-card" data-magnetic>
+      <div class="card-bg"></div>
+      <div class="shine"></div>
+      <div class="card-content">
+        <div>
+          <div class="rank">Founders Pass</div>
+          <div class="floating-badge" style="background:var(--neon-orange);color:var(--black);">NEW</div>
+        </div>
+        <div>
+          <div class="card-name">Solar<br>Drift</div>
+          <div class="price-tag">Ξ 0.8</div>
+          <div class="card-meta">Mint price · Unlimited</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE 4 -->
+<div class="marquee">
+  <div class="marquee-inner">
+    <span class="marquee-text">INFINITE ✦ <span class="highlight">Scroll</span> ✦ TICKER ✦ <span class="highlight">Vibes</span> ✦ AUTO ✦ <span class="highlight">Flowing</span> ✦ CARDS ✦</span>
+    <span class="marquee-text">INFINITE ✦ <span class="highlight">Scroll</span> ✦ TICKER ✦ <span class="highlight">Vibes</span> ✦ AUTO ✦ <span class="highlight">Flowing</span> ✦ CARDS ✦</span>
+  </div>
+</div>
+
+<!-- STYLE 4: SCROLLING TICKER -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <h2 class="section-title">Ticker Flow</h2>
+  </div>
+  <div class="ticker-strip">
+    <div class="ticker-inner">
+      <div class="ticker-card">
+        <div class="ticker-emoji">🎨</div>
+        <div class="ticker-title">Design Systems</div>
+        <div class="ticker-text">Tokens, components, docs. All synced. All the time.</div>
+        <div class="ticker-stat">↗ 340 components</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🔥</div>
+        <div class="ticker-title">Hot Reload</div>
+        <div class="ticker-text">See changes before you even finish typing. We're not joking.</div>
+        <div class="ticker-stat">↗ 0.003s avg</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🌊</div>
+        <div class="ticker-title">Fluid Layouts</div>
+        <div class="ticker-text">Responsive that actually responds. To everything. Even feelings.</div>
+        <div class="ticker-stat">↗ 100% fluid</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🛸</div>
+        <div class="ticker-title">Edge Functions</div>
+        <div class="ticker-text">Code that runs where your users are. Which is everywhere.</div>
+        <div class="ticker-stat">↗ 300+ PoPs</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🎭</div>
+        <div class="ticker-title">A/B Testing</div>
+        <div class="ticker-text">Split test everything. Headlines, layouts, your life choices.</div>
+        <div class="ticker-stat">↗ 99% confidence</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🔐</div>
+        <div class="ticker-title">Zero Trust</div>
+        <div class="ticker-text">Security so paranoid it would impress your most anxious friend.</div>
+        <div class="ticker-stat">↗ SOC2 Type II</div>
+      </div>
+      <!-- Duplicates for infinite scroll -->
+      <div class="ticker-card">
+        <div class="ticker-emoji">🎨</div>
+        <div class="ticker-title">Design Systems</div>
+        <div class="ticker-text">Tokens, components, docs. All synced. All the time.</div>
+        <div class="ticker-stat">↗ 340 components</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🔥</div>
+        <div class="ticker-title">Hot Reload</div>
+        <div class="ticker-text">See changes before you even finish typing. We're not joking.</div>
+        <div class="ticker-stat">↗ 0.003s avg</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🌊</div>
+        <div class="ticker-title">Fluid Layouts</div>
+        <div class="ticker-text">Responsive that actually responds. To everything. Even feelings.</div>
+        <div class="ticker-stat">↗ 100% fluid</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🛸</div>
+        <div class="ticker-title">Edge Functions</div>
+        <div class="ticker-text">Code that runs where your users are. Which is everywhere.</div>
+        <div class="ticker-stat">↗ 300+ PoPs</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🎭</div>
+        <div class="ticker-title">A/B Testing</div>
+        <div class="ticker-text">Split test everything. Headlines, layouts, your life choices.</div>
+        <div class="ticker-stat">↗ 99% confidence</div>
+      </div>
+      <div class="ticker-card">
+        <div class="ticker-emoji">🔐</div>
+        <div class="ticker-title">Zero Trust</div>
+        <div class="ticker-text">Security so paranoid it would impress your most anxious friend.</div>
+        <div class="ticker-stat">↗ SOC2 Type II</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER CTA -->
+<div class="footer-cta">
+  <h2>Ready to<br><span style="color:var(--neon-green);">ship?</span></h2>
+  <button class="cta-btn">
+    Let's build something crazy
+    <span>→</span>
+  </button>
+</div>
+
+<div style="height: 60px;"></div>
+
+<script>
+  // ─── Custom Cursor ───
+  const cursor = document.getElementById('cursor');
+  const cursorDot = document.getElementById('cursorDot');
+  let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursorDot.style.left = mouseX + 'px';
+    cursorDot.style.top = mouseY + 'px';
+  });
+
+  function animateCursor() {
+    cursorX += (mouseX - cursorX) * 0.12;
+    cursorY += (mouseY - cursorY) * 0.12;
+    cursor.style.left = cursorX + 'px';
+    cursor.style.top = cursorY + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Hover effects for cursor
+  document.querySelectorAll('.holo-card, .bento-item, .magnetic-card, .ticker-card, .cta-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+  });
+
+  // ─── 3D Tilt for Holo Cards ───
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(800px) rotateY(${x * 20}deg) rotateX(${-y * 20}deg) scale(1.03)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(800px) rotateY(0) rotateX(0) scale(1)';
+    });
+  });
+
+  // ─── 3D Tilt for Magnetic Cards ───
+  document.querySelectorAll('[data-magnetic]').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(1000px) rotateY(${x * 25}deg) rotateX(${-y * 25}deg) scale(1.05)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateY(0) rotateX(0) scale(1)';
+    });
+  });
+
+  // ─── Animated Counter ───
+  function animateCounter(el, target, prefix = '', suffix = '') {
+    let current = 0;
+    const step = target / 80;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = prefix + Math.floor(current).toLocaleString() + suffix;
+    }, 20);
+  }
+
+  // Trigger counter on scroll
+  const counterEl = document.getElementById('counter1');
+  let counterTriggered = false;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !counterTriggered) {
+        counterTriggered = true;
+        animateCounter(counterEl, 847, '$', 'K');
+      }
+    });
+  }, { threshold: 0.5 });
+  observer.observe(counterEl);
+
+  // ─── Pause ticker on hover ───
+  const tickerInner = document.querySelector('.ticker-inner');
+  document.querySelector('.ticker-strip').addEventListener('mouseenter', () => {
+    tickerInner.style.animationPlayState = 'paused';
+  });
+  document.querySelector('.ticker-strip').addEventListener('mouseleave', () => {
+    tickerInner.style.animationPlayState = 'running';
+  });
+</script>
+</body>
+</html>
